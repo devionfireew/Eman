@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Hacker Glow — Eman Special Proposal</title>
+<style>
+/* ================= Reset & Base ================= */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Courier, monospace;}
+html,body{width:100%;height:100%;background:#010204;color:#0f0;overflow:hidden;user-select:none;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;}
+
+/* ================= Layout ================= */
+#wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:row;gap:10px;}
+.card{flex:1;background:rgba(0,0,0,0.35);border:1px solid rgba(0,255,120,0.2);border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.controls{width:360px;background:rgba(0,0,0,0.28);backdrop-filter:blur(6px);border-radius:12px;padding:10px;overflow-y:auto;}
+.effectsList{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.effectItem{display:flex;align-items:center;gap:6px;}
+input[type=checkbox]{width:18px;height:18px;}
+
+/* ================= Text ================= */
+#bigText{font-size:72px;font-weight:900;color:#dfffd8;text-align:center;text-shadow:0 0 20px rgba(0,255,120,0.3);}
+.glowPulse{animation:glowPulse 1.6s ease-in-out infinite;}
+@keyframes glowPulse{0%{text-shadow:0 0 6px #0f0;}50%{text-shadow:0 0 28px #0f0;}100%{text-shadow:0 0 6px #0f0;}}
+.heartbeat{animation:heartbeat 1s infinite;}
+@keyframes heartbeat{0%{transform:scale(1)}25%{transform:scale(1.06)}40%{transform:scale(0.98)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.glitch{position:relative;}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;clip-path:rect(0,9999px,0,0);}
+.glitch::before{left:2px;text-shadow:-2px 0 rgba(255,0,100,0.6);animation:glitchTop .9s infinite linear;}
+.glitch::after{left:-2px;text-shadow:-2px 0 rgba(0,255,120,0.6);animation:glitchBot .8s infinite linear;}
+@keyframes glitchTop{0%,40%,80%,100%{clip-path:rect(0,9999px,0,0);}20%{clip-path:rect(8px,9999px,36px,0);}60%{clip-path:rect(12px,9999px,56px,0);}}
+@keyframes glitchBot{0%,45%,100%{clip-path:rect(0,9999px,0,0);}25%{clip-path:rect(20px,9999px,80px,0);}70%{clip-path:rect(4px,9999px,40px,0);}}
+.neonUnder::after{content:"";position:absolute;left:10%;right:10%;bottom:-8px;height:6px;border-radius:6px;background:linear-gradient(90deg,#0f0,#f0f);filter:blur(8px);opacity:0.6;}
+
+/* ================= Canvas Layers ================= */
+canvas{position:absolute;inset:0;z-index:1;pointer-events:none;}
+
+/* ================= Floating hearts ================= */
+.heart{position:absolute;font-size:32px;pointer-events:none;animation:heartFloat 5s linear infinite;}
+@keyframes heartFloat{0%{transform:translateY(0);opacity:1;}100%{transform:translateY(-120vh);opacity:0;}}
+
+/* ================= Confetti ================= */
+.confetti{position:absolute;width:8px;height:8px;background:#ff4d6d;pointer-events:none;animation:confettiFall 3s linear forwards;}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);}100%{transform:translateY(100vh) rotate(360deg);opacity:0;}}
+
+/* ================= Cube ================= */
+.cubeWrap{width:180px;height:180px;perspective:900px;position:absolute;top:10px;right:10px;}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:spinCube 9s linear infinite;}
+.cubeFace{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;border-radius:12px;}
+.cubeFace:nth-child(1){transform:rotateY(0deg) translateZ(90px);background:linear-gradient(180deg,#001100,#022);}
+.cubeFace:nth-child(2){transform:rotateY(90deg) translateZ(90px);background:linear-gradient(180deg,#021,#011);}
+.cubeFace:nth-child(3){transform:rotateY(180deg) translateZ(90px);background:linear-gradient(180deg,#001114,#022);}
+.cubeFace:nth-child(4){transform:rotateY(-90deg) translateZ(90px);background:linear-gradient(180deg,#011,#012);}
+.cubeFace:nth-child(5){transform:rotateX(90deg) translateZ(90px);background:linear-gradient(180deg,#022,#001);}
+.cubeFace:nth-child(6){transform:rotateX(-90deg) translateZ(90px);background:linear-gradient(180deg,#033,#012);}
+@keyframes spinCube{0%{transform:rotateX(0) rotateY(0)}100%{transform:rotateX(360deg) rotateY(360deg);}}
+
+/* ================= Special Eman Styling ================= */
+.emanName{color:#ff6b9d;text-shadow:0 0 15px rgba(255,107,157,0.7);}
+.specialMessage{font-size:18px;color:#a6ffd8;margin-top:8px;text-align:center;max-width:80%;}
+
+/* ================= Buttons ================= */
+.btn{background:rgba(0,255,120,0.08);border:1px solid rgba(0,255,120,0.2);padding:6px 10px;border-radius:6px;color:#dfffd8;font-weight:700;margin:2px;}
+.btn.primary{background:linear-gradient(90deg, rgba(0,255,120,0.08), rgba(0,255,120,0.02));border:1px solid rgba(0,255,120,0.22);}
+.btn.special{background:linear-gradient(90deg, rgba(255,107,157,0.08), rgba(255,107,157,0.02));border:1px solid rgba(255,107,157,0.22);}
+
+/* ================= Custom Scroll ================= */
+.controls::-webkit-scrollbar{width:6px;}
+.controls::-webkit-scrollbar-thumb{background:rgba(0,255,120,0.3);border-radius:3px;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div class="card">
+    <!-- Main Text with Eman's name highlighted -->
+    <div id="bigText" class="glitch neonUnder" data-text="I LOVE YOU EMAN ❤️">
+      I LOVE YOU <span class="emanName">EMAN</span> ❤️
+    </div>
+    
+    <!-- Special messages for Eman -->
+    <div class="specialMessage">For the most beautiful girl in my life</div>
+    <div class="specialMessage" style="font-size:14px;margin-top:4px;color:#ffb3d9;">You light up my world, Eman</div>
+    
+    <div style="margin-top:12px;font-size:16px;">Special Proposal — Made with Love</div>
+    
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn primary" id="allBtn">Apply All</button>
+      <button class="btn special" id="emanSpecialBtn">Eman Special</button>
+      <button class="btn" id="randomBtn">Randomize</button>
+      <button class="btn" id="stopAllBtn">Clear All</button>
+      <button class="btn" id="confettiBtn">Confetti</button>
+    </div>
+    
+    <!-- Hidden love message that appears with effects -->
+    <div id="secretMessage" style="margin-top:20px;font-size:14px;color:#a6ffd8;text-align:center;display:none;">
+      Eman, every moment with you is special. Will you be mine forever? 💖
+    </div>
+  </div>
+  
+  <div class="controls" id="controlsPanel">
+    <div class="panelTitle">Effects for Eman</div>
+    <div class="effectsList" id="effectsList"></div>
+    <hr style="margin:8px 0;">
+    <div style="font-size:13px;color:#bfffbf;">Love Message for Eman:</div>
+    <input type="text" id="customText" placeholder="Type your love message for Eman" style="width:100%;padding:6px;border-radius:6px;margin-bottom:6px;background:transparent;color:#bfffbf;border:1px solid rgba(0,255,120,0.1);">
+    <button class="btn primary" id="applyTextBtn">Apply Message</button>
+    <button class="btn special" id="revealMessageBtn">Reveal Secret Message</button>
+  </div>
+</div>
+
+<canvas id="matrixCanvas"></canvas>
+
+<!-- Cube with Eman's name -->
+<div class="cubeWrap">
+  <div class="cube">
+    <div class="cubeFace">E</div>
+    <div class="cubeFace">M</div>
+    <div class="cubeFace">A</div>
+    <div class="cubeFace">N</div>
+    <div class="cubeFace">❤️</div>
+    <div class="cubeFace">💖</div>
+  </div>
+</div>
+
+<script>
+/* ---------- Utilities ---------- */
+const wrap = document.getElementById('wrap');
+const bigText = document.getElementById('bigText');
+const effectsList = document.getElementById('effectsList');
+const customText = document.getElementById('customText');
+const secretMessage = document.getElementById('secretMessage');
+
+function rand(min,max){return Math.random()*(max-min)+min;}
+function choice(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+/* ---------- Effects Registry ---------- */
+let effects = [];
+let activeEffects = {};
+
+/* ===== 1 Neon Pulse ===== */
+effects.push({id:'neonPulse',label:'Neon Pulse',enable:()=>bigText.classList.add('glowPulse'),disable:()=>bigText.classList.remove('glowPulse')});
+/* ===== 2 Heartbeat ===== */
+effects.push({id:'heartbeat',label:'Heartbeat',enable:()=>bigText.classList.add('heartbeat'),disable:()=>bigText.classList.remove('heartbeat')});
+/* ===== 3 Glitch ===== */
+effects.push({id:'glitch',label:'Glitch',enable:()=>bigText.classList.add('glitch'),disable:()=>bigText.classList.remove('glitch')});
+/* ===== 4 Neon Underline ===== */
+effects.push({id:'neonUnder',label:'Neon Underline',enable:()=>bigText.classList.add('neonUnder'),disable:()=>bigText.classList.remove('neonUnder')});
+/* ===== 5 Matrix with Eman's name ===== */
+const matrixCanvas = document.getElementById('matrixCanvas');
+const mctx = matrixCanvas.getContext('2d');
+matrixCanvas.width = innerWidth; matrixCanvas.height = innerHeight;
+let cols = []; let matrixAnim = null;
+effects.push({id:'matrix',label:'Matrix Rain',enable:startMatrix,disable:stopMatrix});
+function startMatrix(){
+  for(let i=0;i<Math.floor(matrixCanvas.width/14);i++)cols[i]=Math.floor(Math.random()*matrixCanvas.height/14);
+  if(!matrixAnim) matrixAnim=requestAnimationFrame(matrixLoop);
+}
+function stopMatrix(){
+  cancelAnimationFrame(matrixAnim);
+  mctx.clearRect(0,0,matrixCanvas.width,matrixCanvas.height);
+}
+function matrixLoop(){
+  mctx.fillStyle='rgba(0,0,0,0.05)';
+  mctx.fillRect(0,0,matrixCanvas.width,matrixCanvas.height);
+  mctx.fillStyle='#0f0';
+  mctx.font='14px monospace';
+  for(let i=0;i<cols.length;i++){
+    // Include Eman's name in the matrix rain
+    const t="01EMAN💖❤️I LOVE YOU";
+    mctx.fillText(t[Math.floor(Math.random()*t.length)],i*14,cols[i]*14);
+    cols[i]++;
+    if(cols[i]*14>matrixCanvas.height&&Math.random()>0.98)cols[i]=0;
+  }
+  matrixAnim=requestAnimationFrame(matrixLoop);
+}
+
+/* ===== 6 Floating Hearts ===== */
+let heartInterval=null;
+effects.push({id:'hearts',label:'Floating Hearts',enable:startHearts,disable:stopHearts});
+function startHearts(){
+  heartInterval=setInterval(()=>{
+    const h=document.createElement('div');
+    h.className='heart';
+    h.style.left=Math.random()*100+'vw';
+    // Random heart emojis
+    const hearts = ['❤️', '💖', '💕', '💗', '💓', '💞', '💘'];
+    h.textContent = choice(hearts);
+    h.style.color = Math.random() > 0.7 ? '#ff6b9d' : '#0f0';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),5000)
+  },300);
+}
+function stopHearts(){
+  clearInterval(heartInterval);
+  document.querySelectorAll('.heart').forEach(e=>e.remove());
+}
+
+/* ===== 7 Special Eman Effect ===== */
+effects.push({id:'emanEffect',label:'Eman Glow',enable:startEmanEffect,disable:stopEmanEffect});
+function startEmanEffect(){
+  // Add special glow to Eman's name
+  const emanSpan = document.querySelector('.emanName');
+  emanSpan.style.animation = 'glowPulse 1.2s ease-in-out infinite';
+  
+  // Change cube colors to pink
+  document.querySelectorAll('.cubeFace').forEach(face => {
+    face.style.background = 'linear-gradient(180deg, #33001a, #660033)';
+  });
+}
+function stopEmanEffect(){
+  const emanSpan = document.querySelector('.emanName');
+  emanSpan.style.animation = '';
+  
+  // Revert cube colors
+  const cubeFaces = document.querySelectorAll('.cubeFace');
+  const originalColors = [
+    'linear-gradient(180deg,#001100,#022)',
+    'linear-gradient(180deg,#021,#011)',
+    'linear-gradient(180deg,#001114,#022)',
+    'linear-gradient(180deg,#011,#012)',
+    'linear-gradient(180deg,#022,#001)',
+    'linear-gradient(180deg,#033,#012)'
+  ];
+  
+  cubeFaces.forEach((face, index) => {
+    if(index < originalColors.length) {
+      face.style.background = originalColors[index];
+    }
+  });
+}
+
+/* ---------- UI Controls ---------- */
+effects.forEach(e=>{
+  const div=document.createElement('div');div.className='effectItem';
+  const cb=document.createElement('input');cb.type='checkbox';cb.id=e.id;
+  cb.onchange=function(){
+    this.checked?e.enable():e.disable();
+    activeEffects[e.id]=this.checked;
+  }
+  const lbl=document.createElement('label');lbl.htmlFor=e.id;lbl.textContent=e.label;
+  div.appendChild(cb);div.appendChild(lbl);effectsList.appendChild(div);
+});
+
+/* ---------- Special Buttons ---------- */
+document.getElementById('allBtn').onclick=()=>{
+  effects.forEach(e=>{
+    document.getElementById(e.id).checked=true;
+    e.enable();
+    activeEffects[e.id]=true;
+  });
+};
+
+document.getElementById('emanSpecialBtn').onclick=()=>{
+  // Apply the most romantic effects
+  const specialEffects = ['neonPulse', 'heartbeat', 'hearts', 'emanEffect'];
+  effects.forEach(e=>{
+    const shouldEnable = specialEffects.includes(e.id);
+    document.getElementById(e.id).checked = shouldEnable;
+    if(shouldEnable) {
+      e.enable();
+    } else {
+      e.disable();
+    }
+    activeEffects[e.id] = shouldEnable;
+  });
+  
+  // Show secret message
+  secretMessage.style.display = 'block';
+  secretMessage.style.animation = 'glowPulse 2s ease-in-out';
+  
+  // Trigger confetti
+  for(let i=0;i<80;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.left=rand(0,100)+'vw';
+    c.style.backgroundColor=`hsl(${rand(330,360)},100%,70%)`; // Pink/purple confetti
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
+  }
+};
+
+document.getElementById('stopAllBtn').onclick=()=>{
+  effects.forEach(e=>{
+    document.getElementById(e.id).checked=false;
+    e.disable();
+    activeEffects[e.id]=false;
+  });
+  secretMessage.style.display = 'none';
+};
+
+document.getElementById('randomBtn').onclick=()=>{
+  effects.forEach(e=>{
+    const on= Math.random()>0.5;
+    document.getElementById(e.id).checked=on;
+    on?e.enable():e.disable();
+    activeEffects[e.id]=on;
+  });
+};
+
+document.getElementById('confettiBtn').onclick=()=>{
+  for(let i=0;i<80;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.style.left=rand(0,100)+'vw';
+    c.style.backgroundColor=`hsl(${rand(0,360)},100%,70%)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3000);
+  }
+};
+
+/* ---------- Custom Text ---------- */
+document.getElementById('applyTextBtn').onclick=()=>{
+  const message = customText.value || 'I LOVE YOU EMAN ❤️';
+  bigText.innerHTML = message.includes('EMAN') ? 
+    message.replace('EMAN', '<span class="emanName">EMAN</span>') : 
+    message;
+  bigText.setAttribute('data-text', message.replace(/<[^>]*>/g, ''));
+};
+
+document.getElementById('revealMessageBtn').onclick=()=>{
+  secretMessage.style.display = 'block';
+  secretMessage.style.animation = 'glowPulse 2s ease-in-out';
+  setTimeout(() => {
+    secretMessage.style.animation = '';
+  }, 2000);
+};
+
+/* ---------- Auto-start some effects ---------- */
+window.addEventListener('load', () => {
+  // Start with a couple of romantic effects
+  setTimeout(() => {
+    document.getElementById('neonPulse').checked = true;
+    effects[0].enable();
+    activeEffects['neonPulse'] = true;
+    
+    document.getElementById('hearts').checked = true;
+    effects[5].enable();
+    activeEffects['hearts'] = true;
+    
+    // Auto-write a romantic message
+    customText.value = "Eman, you are my everything 💖";
+  }, 500);
+});
+
+window.addEventListener('resize',()=>{
+  matrixCanvas.width=innerWidth;
+  matrixCanvas.height=innerHeight;
+});
+</script>
+</body>
+</html>
